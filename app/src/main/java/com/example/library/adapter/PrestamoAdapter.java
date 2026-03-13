@@ -2,12 +2,14 @@ package com.example.library.adapter;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
-
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.library.R;
 import com.example.library.databinding.ItemPrestamoBinding;
 import com.example.library.model.Prestamo;
+import com.example.library.ui.PrestamoActivity;
 
 import java.util.List;
 
@@ -31,13 +33,12 @@ public class PrestamoAdapter extends RecyclerView.Adapter<PrestamoAdapter.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Prestamo loan = loans.get(position);
         
-        // Asignar IDs (Mañana se resolverán con los nombres reales de la API)
         holder.binding.txtEstudiante.setText("ID Estudiante: " + loan.getIdEstudiante());
         holder.binding.txtLibro.setText("ID Libro: " + loan.getIdLibro());
         holder.binding.txtFecha.setText(loan.getFechaPrestamo());
         holder.binding.txtEstado.setText(loan.getEstado());
 
-        // Cambiar color según estado
+        // Color según estado
         if ("Devuelto".equalsIgnoreCase(loan.getEstado())) {
             holder.binding.statusIndicator.setBackgroundResource(android.R.color.holo_green_light);
             holder.binding.txtEstado.setTextColor(holder.itemView.getContext().getResources().getColor(android.R.color.holo_green_dark));
@@ -45,6 +46,21 @@ public class PrestamoAdapter extends RecyclerView.Adapter<PrestamoAdapter.ViewHo
             holder.binding.statusIndicator.setBackgroundResource(android.R.color.holo_orange_light);
             holder.binding.txtEstado.setTextColor(holder.itemView.getContext().getResources().getColor(android.R.color.holo_orange_dark));
         }
+
+
+        holder.itemView.setOnLongClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Eliminar Préstamo")
+                    .setMessage("¿Deseas eliminar este registro de préstamo?")
+                    .setPositiveButton("Sí", (dialog, which) -> {
+                        PrestamoActivity.listaPrestamos.remove(loan);
+                        loans.remove(position);
+                        notifyItemRemoved(position);
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
+            return true;
+        });
     }
 
     @Override
@@ -58,7 +74,7 @@ public class PrestamoAdapter extends RecyclerView.Adapter<PrestamoAdapter.ViewHo
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        ItemPrestamoBinding binding;
+        public ItemPrestamoBinding binding;
 
         public ViewHolder(ItemPrestamoBinding binding) {
             super(binding.getRoot());

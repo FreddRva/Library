@@ -18,21 +18,17 @@ import com.example.library.R;
 import com.example.library.adapter.LibroAdapter;
 import com.example.library.databinding.ActivityLibroBinding;
 import com.example.library.model.Libro;
-import com.example.library.network.ApiService;
-import com.example.library.network.RetrofitClient;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class LibroActivity extends AppCompatActivity {
 
     private ActivityLibroBinding binding;
     private LibroAdapter adapter;
-    private ApiService apiService;
+    
+
+    public static List<Libro> listaLibros = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,9 +43,12 @@ public class LibroActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Inicializar API
-        apiService = RetrofitClient.getClient().create(ApiService.class);
-        
+        // Datos de prueba iniciales (opcional)
+        if (listaLibros.isEmpty()) {
+            listaLibros.add(new Libro(1, "El Quijote", "Miguel de Cervantes", "Clásico", 1));
+            listaLibros.add(new Libro(2, "Cien Años de Soledad", "Gabriel García Márquez", "Novela", 1));
+        }
+
         setupRecyclerView();
 
         setSupportActionBar(binding.toolbar);
@@ -60,29 +59,17 @@ public class LibroActivity extends AppCompatActivity {
 
         binding.fabAddLibro.setOnClickListener(v -> showAddLibroDialog());
         
-        cargarLibros();
+        actualizarLista();
     }
 
     private void setupRecyclerView() {
-        adapter = new LibroAdapter(new ArrayList<>());
+        adapter = new LibroAdapter(listaLibros);
         binding.rvLibros.setLayoutManager(new LinearLayoutManager(this));
         binding.rvLibros.setAdapter(adapter);
     }
 
-    private void cargarLibros() {
-        apiService.getAllLibros().enqueue(new Callback<List<Libro>>() {
-            @Override
-            public void onResponse(Call<List<Libro>> call, Response<List<Libro>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    adapter.updateList(response.body());
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<Libro>> call, Throwable t) {
-                Toast.makeText(LibroActivity.this, "Error al conectar: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
+    private void actualizarLista() {
+        adapter.updateList(new ArrayList<>(listaLibros));
     }
 
     private void showAddLibroDialog() {
@@ -101,28 +88,16 @@ public class LibroActivity extends AppCompatActivity {
                    String categoria = edtCategoria.getText().toString().trim();
 
                    if (!titulo.isEmpty() && !autor.isEmpty()) {
-                       Libro nuevoLibro = new Libro(0, titulo, autor, categoria, 1);
-                       enviarLibroAServidor(nuevoLibro);
+                       int nuevoId = listaLibros.size() + 1;
+                       Libro nuevoLibro = new Libro(nuevoId, titulo, autor, categoria, 1);
+                       listaLibros.add(nuevoLibro);
+                       actualizarLista();
+                       Toast.makeText(this, "Libro agregado", Toast.LENGTH_SHORT).show();
+                   } else {
+                       Toast.makeText(this, "Completa los campos", Toast.LENGTH_SHORT).show();
                    }
                })
                .setNegativeButton("Cancelar", null)
                .show();
-    }
-
-    private void enviarLibroAServidor(Libro libro) {
-        apiService.saveLibro(libro).enqueue(new Callback<Libro>() {
-            @Override
-            public void onResponse(Call<Libro> call, Response<Libro> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(LibroActivity.this, "Guardado en servidor", Toast.LENGTH_SHORT).show();
-                    cargarLibros(); // Recargar lista
-                }
-            }
-
-            @Override
-            public void onFailure(Call<Libro> call, Throwable t) {
-                Toast.makeText(LibroActivity.this, "Error al guardar", Toast.LENGTH_SHORT).show();
-            }
-        });
     }
 }

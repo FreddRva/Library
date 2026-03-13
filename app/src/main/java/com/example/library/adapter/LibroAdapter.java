@@ -3,10 +3,12 @@ package com.example.library.adapter;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.library.databinding.ItemLibroBinding;
 import com.example.library.model.Libro;
+import com.example.library.ui.LibroActivity;
 
 import java.util.List;
 
@@ -38,6 +40,20 @@ public class LibroAdapter extends RecyclerView.Adapter<LibroAdapter.ViewHolder> 
         } else {
             holder.binding.imgLibro.setAlpha(0.5f);
         }
+
+        holder.itemView.setOnLongClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Eliminar Libro")
+                    .setMessage("¿Deseas eliminar este libro?")
+                    .setPositiveButton("Sí", (dialog, which) -> {
+                        LibroActivity.listaLibros.remove(book);
+                        books.remove(position);
+                        notifyItemRemoved(position);
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
+            return true;
+        });
     }
 
     @Override

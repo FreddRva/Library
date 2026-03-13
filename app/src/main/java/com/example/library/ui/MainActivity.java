@@ -34,8 +34,6 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, DashboardActivity.class);
                 startActivity(intent);
-                // No cerramos MainActivity por si el usuario quiere volver a la bienvenida al darle atrás
-                // Opcionalmente: finish() si quieres que sea una entrada única.
             }
         });
     }

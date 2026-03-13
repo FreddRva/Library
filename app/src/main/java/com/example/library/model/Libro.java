@@ -5,7 +5,7 @@ public class Libro {
     private String titulo;
     private String autor;
     private String categoria;
-    private int disponible; // 1 for true, 0 for false
+    private int disponible;
 
     public Libro() {}
 

@@ -60,7 +60,6 @@
             android:layout_width="match_parent"
             android:layout_height="80dp" />
 
-        <!-- Access Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnIngresar"
             android:layout_width="match_parent"
@@ -75,13 +74,7 @@
             app:elevation="8dp"
             app:rippleColor="@color/accent_light" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="v 2.0 • Edición Premium"
-            android:textColor="#80FFFFFF"
-            android:textSize="12sp" />
+
 
     </LinearLayout>
 

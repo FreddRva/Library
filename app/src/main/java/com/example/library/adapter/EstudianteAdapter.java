@@ -3,10 +3,12 @@ package com.example.library.adapter;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.library.databinding.ItemEstudianteBinding;
 import com.example.library.model.Estudiante;
+import com.example.library.ui.EstudianteActivity;
 
 import java.util.List;
 
@@ -31,6 +33,21 @@ public class EstudianteAdapter extends RecyclerView.Adapter<EstudianteAdapter.Vi
         Estudiante student = students.get(position);
         holder.binding.txtNombre.setText(student.getNombre());
         holder.binding.txtGrado.setText(student.getGrado());
+
+
+        holder.itemView.setOnLongClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Eliminar Estudiante")
+                    .setMessage("¿Deseas eliminar a este estudiante?")
+                    .setPositiveButton("Sí", (dialog, which) -> {
+                        EstudianteActivity.listaEstudiantes.remove(student);
+                        students.remove(position);
+                        notifyItemRemoved(position);
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
+            return true;
+        });
     }
 
     @Override

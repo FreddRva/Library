@@ -30,5 +30,20 @@ public class ReporteActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         binding.toolbar.setNavigationOnClickListener(v -> onBackPressed());
+
+        mostrarEstadisticas();
+    }
+
+    private void mostrarEstadisticas() {
+        int totalLibros = LibroActivity.listaLibros.size();
+        int totalEstudiantes = EstudianteActivity.listaEstudiantes.size();
+        int totalPrestamos = PrestamoActivity.listaPrestamos.size();
+
+        binding.txtTotalPrestamos.setText(String.valueOf(totalPrestamos));
+
+        String resumen = "Libros: " + totalLibros + "\n" +
+                         "Estudiantes: " + totalEstudiantes + "\n" +
+                         "Multas: S/ 0.00";
+        binding.txtMultasPendientes.setText(resumen);
     }
 }
